@@ -10,5 +10,5 @@
 .site-nav .site-links a:hover{background:var(--card)}
 .site-nav .brandlink{justify-self:center;white-space:nowrap;margin:0;text-align:center}
 .site-nav .brandlink b{font-size:clamp(.9rem,2.8vw,1.15rem)}
-.site-nav .site-email{justify-self:end;max-width:100%;min-width:0;text-align:right;overflow-wrap:anywhere;font-size:clamp(.68rem,1.6vw,.95rem);line-height:1.35}
-@media(max-width:380px){.site-nav .wrap{gap:5px;padding-left:8px;padding-right:8px}.site-nav .site-links{left:8px}.site-nav .brandlink b{font-size:.85rem}.site-nav .site-email{font-size:.65rem}}
+.site-nav .site-email{display:none}
+@media(max-width:380px){.site-nav .wrap{grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;padding-left:8px;padding-right:8px}.site-nav .site-links{left:8px}.site-nav .brandlink{min-width:0}.site-nav .brandlink b{font-size:.75rem}}

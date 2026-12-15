@@ -1,0 +1,39 @@
+.site-nav .wrap > .language-switch {
+  position: relative;
+  z-index: 40;
+  top: auto;
+  left: auto;
+  right: auto;
+  display: inline-flex;
+  flex-direction: row;
+  justify-self: end;
+  align-self: center;
+  gap: 1px;
+  padding: 2px;
+  width: max-content;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px #0f172a1a;
+  font: 600 .65rem/1 system-ui, sans-serif;
+}
+.language-switch button {
+  min-width: 24px;
+  min-height: 19px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+}
+.language-switch button[aria-pressed="true"] { background: #0f766e; color: #fff; }
+.language-switch button:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+.site-nav .wrap { position: relative; }
+@media (max-width: 480px) {
+  .language-switch button { min-width: 23px; min-height: 18px; padding: 2px 4px; }
+}
