@@ -14,10 +14,10 @@
   max-width: none;
   max-height: none;
   overflow: visible;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #334155;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 2px 8px #0f172a1a;
+  background: var(--bg);
+  box-shadow: 0 2px 8px #0006;
   font: 600 .65rem/1 system-ui, sans-serif;
 }
 .language-switch button {
@@ -27,13 +27,14 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #334155;
+  color: var(--mut);
   cursor: pointer;
   font: inherit;
 }
-.language-switch button[aria-pressed="true"] { background: #0f766e; color: #fff; }
-.language-switch button:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+.language-switch button[aria-pressed="true"] { background: var(--acc); color: var(--bg); }
+.language-switch button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .site-nav .wrap { position: relative; }
 @media (max-width: 480px) {
-  .language-switch button { min-width: 23px; min-height: 18px; padding: 2px 4px; }
+  .site-nav .wrap > .language-switch { gap: 0; }
+  .language-switch button { min-width: 17px; min-height: 18px; padding: 2px 1px; font-size: .57rem; }
 }

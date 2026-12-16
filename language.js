@@ -18,7 +18,7 @@
     "Enjambres de drones": "Eixams de drons",
     "Nuestros componentes": "Els nostres components",
     "Aviso legal": "Avís legal",
-    "Política de privacidad": "Política de privadesa",
+    "Política de privacidad": "Polítiques de privacitat",
     "Política de cookies": "Política de galetes",
     "Cookies": "Galetes",
     "← Volver a Tarraco Domo": "← Torna a Tarraco Domo",
@@ -121,7 +121,7 @@
     "Componentes fiables y abiertos. Las ilustraciones son orientativas; los modelos exactos dependen de cada proyecto.": "Components fiables i oberts. Les il·lustracions són orientatives; els models exactes depenen de cada projecte.",
     "Cada proyecto se programa a medida, y el resultado es código que se puede ver, entender y mantener.": "Cada projecte es programa a mida, i el resultat és codi que es pot veure, entendre i mantenir.",
     "Para información sobre precios y presupuesto, contacta con nosotros.": "Per obtenir informació sobre preus i pressupostos, contacta amb nosaltres.",
-    "Para información sobre precios, pedidos y presupuesto, contacta con nosotros:": "Per obtenir informació sobre preus, comandes i pressupostos, contacta amb nosaltres:",
+    "Para consultas generales, contacta con nosotros:": "Per a consultes generals, contacta amb nosaltres:",
     "Zona: Tarragona y alrededores": "Zona: Tarragona i rodalia",
     "Estas certificaciones corresponden al proveedor del servicio, Zoho.": "Aquestes certificacions corresponen al proveïdor del servei, Zoho.",
     "Documentación técnica de placas y sensores": "Documentació tècnica de plaques i sensors",
@@ -201,7 +201,7 @@
     "Si en el futuro añadimos analítica o servicios de terceros que usen cookies, actualizaremos esta política y pediremos tu consentimiento con opciones de aceptar y rechazar al mismo nivel.": "Si en el futur afegim analítica o serveis de tercers que facin servir galetes, actualitzarem aquesta política i et demanarem el consentiment amb opcions d'acceptar i rebutjar al mateix nivell.",
     "Tarraco Domo | Domótica, cámaras y monitorización en Tarragona": "Tarraco Domo | Domòtica, càmeres i monitoratge a Tarragona",
     "Página no encontrada | Tarraco Domo": "Pàgina no trobada | Tarraco Domo",
-    "Política de privacidad | Tarraco Domo": "Política de privadesa | Tarraco Domo",
+    "Política de privacidad | Tarraco Domo": "Polítiques de privacitat | Tarraco Domo",
     "Aviso legal | Tarraco Domo": "Avís legal | Tarraco Domo",
     "Política de cookies | Tarraco Domo": "Política de galetes | Tarraco Domo",
     "Servicios de domótica en Tarragona | Tarraco Domo": "Serveis de domòtica a Tarragona | Tarraco Domo",
@@ -1124,12 +1124,48 @@
   const originalText = [];
   const originalAttrs = [];
   const ignored = "SCRIPT,STYLE,NOSCRIPT,SVG,.language-switch";
+  const supportedLanguages = ["es","ca","en","fr","de"];
+  const localeFiles = { en:"/language-en.js", fr:"/language-fr.js", de:"/language-de.js" };
+  const localeTags = { es:"es_ES", ca:"ca_ES", en:"en_GB", fr:"fr_FR", de:"de_DE" };
+  const pendingLocales = new Map();
+  let languageRequest = 0;
 
-  function toCatalan(value) {
+  function translate(value,dictionary) {
     const source = value.trim();
     if (!source) return value;
-    if (!Object.prototype.hasOwnProperty.call(translations,source)) return value;
-    return value.replace(source,translations[source]);
+    if (!Object.prototype.hasOwnProperty.call(dictionary,source)) return value;
+    const translated = value.replace(source,dictionary[source]);
+    return /[’']$/.test(dictionary[source]) ? translated.replace(/([’'])\s+$/,"$1") : translated;
+  }
+  function loadLocale(language) {
+    if (language === "ca") return Promise.resolve(translations);
+    const loaded = window.TARRACODOMO_TRANSLATIONS?.[language];
+    if (loaded) return Promise.resolve(loaded);
+    if (pendingLocales.has(language)) return pendingLocales.get(language);
+    const source = localeFiles[language];
+    if (!source) return Promise.reject(new Error(`Unsupported language: ${language}`));
+    const request = new Promise((resolve,reject) => {
+      const script = document.createElement("script");
+      script.src = source;
+      script.onload = () => {
+        const dictionary = window.TARRACODOMO_TRANSLATIONS?.[language];
+        if (!dictionary || typeof dictionary !== "object") {
+          reject(new Error(`Translation file did not register locale ${language}.`));
+          return;
+        }
+        const missing = Object.keys(translations).filter((key) => !Object.prototype.hasOwnProperty.call(dictionary,key));
+        if (missing.length) {
+          reject(new Error(`Locale ${language} is missing ${missing.length} translation entries.`));
+          return;
+        }
+        resolve(dictionary);
+      };
+      script.onerror = () => reject(new Error(`Unable to load translation file ${source}.`));
+      document.head.append(script);
+    });
+    pendingLocales.set(language,request);
+    request.then(() => pendingLocales.delete(language),() => pendingLocales.delete(language));
+    return request;
   }
   function collectOriginalContent() {
     const walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -1147,15 +1183,18 @@
     });
     originalAttrs.push([document.querySelector("title"),"textContent",document.title]);
   }
-  function setLanguage(language) {
-    const catalan = language === "ca";
-    document.documentElement.lang = catalan ? "ca" : "es";
-    originalText.forEach(([node,source]) => { node.nodeValue = catalan ? toCatalan(source) : source; });
+  async function setLanguage(language) {
+    if (!supportedLanguages.includes(language)) throw new Error(`Unsupported language: ${language}`);
+    const request = ++languageRequest;
+    const dictionary = language === "es" ? null : await loadLocale(language);
+    if (request !== languageRequest) return;
+    document.documentElement.lang = language;
+    originalText.forEach(([node,source]) => { node.nodeValue = dictionary ? translate(source,dictionary) : source; });
     originalAttrs.forEach(([el,name,source]) => {
       if (!el) return;
-      if (name === "textContent") el.textContent = catalan ? toCatalan(source) : source;
-      else if (name === "content" && el.matches('meta[property="og:locale"]')) el.content = catalan ? "ca_ES" : source;
-      else el.setAttribute(name,catalan ? toCatalan(source) : source);
+      if (name === "textContent") el.textContent = dictionary ? translate(source,dictionary) : source;
+      else if (name === "content" && el.matches('meta[property="og:locale"]')) el.content = localeTags[language];
+      else el.setAttribute(name,dictionary ? translate(source,dictionary) : source);
     });
     document.querySelectorAll(".language-switch button").forEach((button) => {
       button.setAttribute("aria-pressed",String(button.dataset.lang === language));
@@ -1168,14 +1207,16 @@
     const group = document.createElement("div");
     group.className = "language-switch";
     group.setAttribute("role","group");
-    group.setAttribute("aria-label","Idioma / Llengua");
-    [["es","ES","Español"],["ca","CA","Català"]].forEach(([lang,label,name]) => {
+    group.setAttribute("aria-label","Language / Idioma / Llengua / Langue / Sprache");
+    [["es","ES","Español"],["ca","CA","Català"],["en","EN","English"],["fr","FR","Français"],["de","DE","Deutsch"]].forEach(([lang,label,name]) => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.lang = lang;
       button.textContent = label;
       button.setAttribute("aria-label",name);
-      button.addEventListener("click",() => setLanguage(lang));
+      button.addEventListener("click",() => {
+        setLanguage(lang).catch((error) => console.error("Language switch failed:",error));
+      });
       group.append(button);
     });
     nav.append(group);
@@ -1188,8 +1229,11 @@
     collectOriginalContent();
     addLanguageSwitch();
     let language = "es";
-    try { language = localStorage.getItem(storageKey) === "ca" ? "ca" : "es"; } catch (_) {}
-    setLanguage(language);
+    try {
+      const stored = localStorage.getItem(storageKey);
+      if (supportedLanguages.includes(stored)) language = stored;
+    } catch (_) {}
+    setLanguage(language).catch((error) => console.error("Saved language could not be loaded:",error));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
