@@ -2,7 +2,7 @@ name: Desactivar tema navideno
 
 on:
   schedule:
-    - cron: '0 6 8 1 *'
+    - cron: '0 6 7 1 *'
   workflow_dispatch: {}
 
 permissions:
@@ -25,5 +25,5 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add styles.css
-          git commit -m "Desactiva el tema navideno (programado 8 de enero)"
+          git commit -m "Desactiva el tema navideno (programado 7 de enero)"
           git push
